@@ -1,6 +1,6 @@
 # kodmolab.lt
 
-Statinė svetainė (GitHub Pages). Jokio serverio, jokių slapukų, analitikos ar išorinių užklausų.
+Statinė svetainė (GitHub Pages). Jokio serverio ir jokių slapukų. Vienintelė išorinė užklausa – Cloudflare Web Analytics (be slapukų, nuo 2026-12-12).
 
 ## Struktūra
 - `index.html` — Kodmo Lab pagrindinis puslapis
@@ -11,5 +11,5 @@ Statinė svetainė (GitHub Pages). Jokio serverio, jokių slapukų, analitikos a
 
 ## Taisyklės
 - Dizainas ir tekstai tvirtinami claude.ai projekte (prototipai), čia tik perkeliami.
-- Nedėti analitikos, slapukų, išorinių skriptų ar šriftų iš kitų serverių.
+- Nedėti slapukų, kitos analitikos, išorinių skriptų ar šriftų iš kitų serverių (išimtis – Cloudflare Web Analytics).
 - Ekranų nuotraukos — tik su aiškiai netikrais duomenimis (žr. autoservisas `tools/make_screenshots.py`).
