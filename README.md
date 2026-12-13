@@ -5,7 +5,7 @@ Statinė svetainė (GitHub Pages). Jokio serverio ir jokių slapukų. Vienintel�
 ## Struktūra
 - `index.html` — Kodmo Lab pagrindinis puslapis
 - `auto/index.html` — Kodmo Auto puslapis, `auto/img/` — programos ekranai (WebP)
-- `fonts/` — šriftai laikomi čia pat (OFL licencijos `fonts/OFL-*.txt`), Google Fonts nenaudojamas
+- `fonts/` — šriftai laikomi čia pat (Inter, OFL licencija `fonts/OFL-inter.txt`), Google Fonts nenaudojamas
 - `favicon.svg`, `og.jpg`, `auto/og.jpg` — ikonėlė ir dalinimosi vaizdai
 - `404.html`, `CNAME` (kodmolab.lt)
 

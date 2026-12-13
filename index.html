@@ -5,663 +5,312 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kodmo Lab – programinė įranga smulkiam verslui</title>
 <meta name="description" content="Kodmo Lab – Lietuvos programinės įrangos studija. Kuriame programas smulkiam verslui.">
-<link rel="preload" href="/fonts/anybody-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/anybody-latin-ext-standard-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/instrument-sans-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kodmo Lab – programinė įranga smulkiam verslui">
 <meta property="og:description" content="Kodmo Lab – Lietuvos programinės įrangos studija. Kuriame programas smulkiam verslui.">
 <meta property="og:url" content="https://kodmolab.lt/">
-<meta property="og:image" content="https://kodmolab.lt/og.jpg?v=2">
+<meta property="og:image" content="https://kodmolab.lt/og.jpg?v=3">
 <meta property="og:locale" content="lt_LT">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://kodmolab.lt/">
-<style>
-/* Layout: spausdintinė plokštė naktį. Hero = gyva PCB drobė + į pelę reaguojanti antraštė;
-   per visą puslapį kairėje eina takelis, kuris piešiasi slenkant ir jungia skyrius;
-   Servo – „istorija slenkant“ (langas prilipęs, žingsniai keičia jo būseną); principai; planai; kontaktai. */
-:root{
-  --void:#0a0b0d; --board:#111419; --edge:#232830;
-  --copper:#d4874a; --copper-hot:#ffcf96; --servo:#f2a33a; --paid:#5fbf8a;
-  --ink:#eef0f2; --dim:#868d97;
-  --display:"Anybody","Arial Black",Impact,sans-serif;
-  --body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
-  --mono:"JetBrains Mono",Consolas,monospace;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--void);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.6;overflow-x:hidden}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--copper-hot);outline-offset:3px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
-.mono{font-family:var(--mono)}
-.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--copper)}
-h1,h2,h3{font-family:var(--display);margin:0;line-height:.92;text-wrap:balance;font-stretch:125%}
-
-/* NAV */
-nav{position:absolute;top:0;left:0;right:0;z-index:5}
-nav .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:22px}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
-.logo svg{width:38px;height:38px}
-.logo b{font-family:var(--display);font-stretch:150%;font-weight:900;font-size:19px;letter-spacing:.04em}
-.logo b span{color:var(--copper)}
-.nav-r{display:flex;gap:26px;font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
-.nav-r a{text-decoration:none;color:var(--dim)}
-.nav-r a:hover{color:var(--ink)}
-.nav-r a.nav-cta{color:#170d04;background:var(--copper);padding:9px 16px;border-radius:3px;font-weight:600}
-.nav-r a.nav-cta:hover{background:var(--copper-hot);color:#170d04}
-.nav-r{align-items:center}
-
-/* HERO */
-.hero{position:relative;min-height:max(640px,88vh);display:flex;align-items:flex-end;overflow:hidden;border-bottom:1px solid var(--edge)}
-#pcb{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(90deg,rgba(10,11,13,.9) 0%,rgba(10,11,13,.6) 40%,rgba(10,11,13,0) 75%),
-             linear-gradient(0deg,rgba(10,11,13,.9) 0%,rgba(10,11,13,0) 40%)}
-.hero-txt{position:relative;z-index:2;width:100%;padding-bottom:80px;padding-top:140px;pointer-events:none}
-.hero-txt a{pointer-events:auto}
-.hero h1{font-size:clamp(44px,8.2vw,122px);font-weight:900;letter-spacing:-.01em;pointer-events:auto}
-.hero h1 .ln{display:block;white-space:nowrap}
-.hero h1 .ch{display:inline-block;font-variation-settings:"wght" 760,"wdth" 112;transition:font-variation-settings .25s ease-out,color .25s}
-.hero h1 .c{color:var(--copper)}
-.hero .lead{font-size:clamp(19px,1.9vw,23px);max-width:38ch;margin:28px 0 32px;color:#cfd3d9}
-.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:14px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:15px 22px;border-radius:3px;border:1px solid var(--edge);background:rgba(17,20,25,.7);color:var(--ink);cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .2s}
-.btn.cu{background:var(--copper);border-color:var(--copper);color:#170d04;font-weight:600}
-.btn:hover{border-color:var(--copper-hot)}
-.btns{display:flex;flex-wrap:wrap;gap:12px}
-
-/* STRIP */
-.strip{border-bottom:1px solid var(--edge);overflow:hidden;white-space:nowrap;padding:16px 0;background:var(--board)}
-.strip .track{display:inline-block;animation:slide 40s linear infinite;font-family:var(--display);font-stretch:150%;font-weight:800;font-size:22px;letter-spacing:.04em;text-transform:uppercase;color:#3a414c}
-.strip .track span{margin:0 26px}
-.strip .track i{font-style:normal;color:var(--copper)}
-@keyframes slide{to{transform:translateX(-50%)}}
-
-/* MAIN + SPINE */
-main{position:relative}
-.spine-box{position:absolute;inset:0;pointer-events:none;z-index:0}
-.spine-box .wrap{position:relative;height:100%}
-#spine{position:absolute;left:max(20px,env(safe-area-inset-left,0px));top:0;width:40px;height:100%;overflow:visible}
-section{position:relative;z-index:1;padding:110px 0;border-bottom:1px solid var(--edge)}
-.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:48px}
-.head h2{font-size:clamp(40px,6vw,82px);font-weight:900}
-.head p{color:var(--dim);max-width:40ch}
-.node-anchor{display:block;height:0}
-@media (min-width:1000px){ main .wrap.in{padding-left:92px} }
-@media (max-width:999px){ .spine-box{display:none} }
-
-/* SERVO STORY */
-.chip{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:20px;border:1px solid var(--edge);color:var(--dim);white-space:nowrap}
-.chip.live{color:var(--servo);border-color:rgba(242,163,58,.4)}
-.chip.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--servo);margin-right:8px;vertical-align:1px;animation:beat 1.6s ease-in-out infinite}
-@keyframes beat{50%{opacity:.25}}
-.servo-h{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:24px;max-width:780px}
-@media (max-width:520px){.servo-h .chip{white-space:normal}}
-.servo-h h2{font-size:clamp(40px,7vw,104px);font-weight:900;color:var(--servo);min-width:0}
-@media (max-width:520px){.servo-h h2{font-stretch:100%}}
-.servo-h p{font-size:20px;color:#c9cdd3;max-width:46ch}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.story{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
-.story>*{min-width:0}
-.steps{display:grid}
-.step{min-height:56vh;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px 0;opacity:.32;transition:opacity .4s}
-.step.on{opacity:1}
-.step .k{font-family:var(--mono);font-size:13px;color:var(--servo);letter-spacing:.12em}
-.step h3{font-size:clamp(32px,3.4vw,46px);font-weight:800}
-.step p{color:#bfc4cb;max-width:40ch}
-.stage{position:sticky;top:12vh;height:min(560px,76vh);display:grid;place-items:center}
-.dots{position:absolute;top:0;left:0;right:0;display:flex;gap:8px}
-.dots i{flex:1;height:3px;background:var(--edge);border-radius:2px;overflow:hidden;position:relative}
-.dots i b{position:absolute;inset:0;background:var(--servo);transform:scaleX(0);transform-origin:left;transition:transform .12s linear}
-
-.win{width:100%;max-width:520px;background:#1d2128;border:1px solid #2c323b;border-radius:8px;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 1px rgba(242,163,58,.05);overflow:hidden;font-size:14px;
-  transform:perspective(1100px) rotateY(var(--ry,-6deg)) rotateX(var(--rx,3deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.tb{display:flex;justify-content:space-between;align-items:center;background:#252a32;padding:9px 14px;font-size:13px;color:#dfe2e7}
-.tb .ctl{font-family:var(--mono);color:#9aa1ac;letter-spacing:.6em;font-size:11px}
-.scenes{position:relative;height:340px}
-.scene{position:absolute;inset:0;padding:18px;display:grid;gap:12px;align-content:start;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s;pointer-events:none}
-.scene.on{opacity:1;transform:none;pointer-events:auto}
-.scene .stg>*{transition:opacity .4s,transform .4s}
-.scene:not(.on) .stg>*{opacity:0;transform:translateX(-8px)}
-.scene.on .stg>*:nth-child(2){transition-delay:.12s}.scene.on .stg>*:nth-child(3){transition-delay:.24s}
-.scene.on .stg>*:nth-child(4){transition-delay:.36s}.scene.on .stg>*:nth-child(5){transition-delay:.48s}
-.fld{display:grid;gap:4px}
-.fld label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#868d97}
-.inp{background:#12151a;border:1px solid #2c323b;border-radius:4px;padding:8px 10px;min-height:38px;font-family:var(--mono);color:#dfe2e7}
-.inp.f{border-color:rgba(242,163,58,.5);background:#1a1712}
-.inp.big{font-size:22px;font-weight:600;letter-spacing:.08em}
-.caret::after{content:"";display:inline-block;width:2px;height:1em;background:var(--servo);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.li{display:grid;grid-template-columns:22px 1fr auto auto;gap:10px;align-items:center;background:#12151a;border-radius:4px;padding:8px 10px;font-variant-numeric:tabular-nums}
-.li .ok{color:var(--paid);font-weight:700}
-.li .q{color:#868d97;font-family:var(--mono);font-size:12px}
-.tag{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:3px;background:rgba(242,163,58,.14);color:var(--servo);white-space:nowrap}
-.pill{font-family:var(--mono);font-size:12px;padding:4px 9px;border-radius:3px;white-space:nowrap}
-.p-acc{background:rgba(233,197,72,.15);color:#e9c548}.p-run{background:rgba(91,141,239,.17);color:#8fb0f5}.p-done{background:rgba(95,191,138,.16);color:var(--paid)}
-.flowst{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.flowst .arr{color:#4a515c}
-.note{background:#12151a;border-left:3px solid var(--servo);border-radius:3px;padding:9px 11px}
-.note small{display:block;font-family:var(--mono);font-size:11px;color:#868d97}
-.plate{font-weight:600;font-size:18px;color:#111;background:#f4f4f0;padding:1px 10px 1px 28px;border-radius:3px;border:2px solid #111;position:relative;letter-spacing:.06em;font-family:var(--mono)}
-.plate::before{content:"LT";position:absolute;left:0;top:0;bottom:0;width:20px;background:#1d4fb8;color:#ffd23f;font-size:8px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px}
-.inv{background:#f3efe4;color:#222;border-radius:4px;padding:16px;position:relative;font-size:13px}
-.inv h4{margin:0;font-size:14px;letter-spacing:.04em}
-.inv .sn{font-family:var(--mono);font-size:12px;color:#666;margin-bottom:8px}
-.inv .r{display:flex;justify-content:space-between;border-bottom:1px solid #d8d2c2;padding:4px 0;font-variant-numeric:tabular-nums}
-.inv .t{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
-.inv .t b{font-size:22px}
-.stamp{position:absolute;right:14px;top:12px;font-family:var(--display);font-stretch:110%;font-weight:900;font-size:22px;color:var(--paid);border:3px solid var(--paid);padding:0 8px;letter-spacing:.05em;transform:rotate(-10deg) scale(2);opacity:0;transition:transform .35s .6s cubic-bezier(.3,1.6,.5,1),opacity .2s .6s;background:rgba(243,239,228,.85)}
-.scene.on .stamp{transform:rotate(-10deg) scale(1);opacity:1}
-.more-link{display:inline-flex;gap:10px;align-items:center;margin-top:28px;font-family:var(--mono);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--servo);text-decoration:none;border:1px solid rgba(242,163,58,.45);padding:14px 20px;border-radius:3px;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-.more-link:hover{border-color:var(--servo)}
-
-/* PRINCIPLES */
-.rules{border-top:1px solid var(--edge)}
-.rule{display:grid;grid-template-columns:110px 1fr 1.1fr;gap:28px;align-items:baseline;padding:34px 0;border-bottom:1px solid var(--edge);position:relative}
-.rule::before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(212,135,74,.10),transparent);transition:width .5s cubic-bezier(.2,.8,.2,1);z-index:-1}
-.rule:hover::before{width:100%}
-.rule .n{font-family:var(--mono);color:var(--copper);font-size:14px;letter-spacing:.1em;display:flex;align-items:center;gap:10px}
-.rule .n::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid #4a515c;transition:all .3s}
-.rule:hover .n::before{background:var(--copper-hot);border-color:var(--copper-hot);box-shadow:0 0 12px var(--copper)}
-.rule h3{font-size:clamp(30px,3.6vw,48px);font-weight:800}
-.rule p{color:var(--dim)}
-
-/* ROADMAP */
-.road{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;padding-top:40px}
-.road::before{content:"";position:absolute;left:0;right:0;top:12px;height:2px;background:repeating-linear-gradient(90deg,var(--edge) 0 10px,transparent 10px 18px)}
-.road .done-line{position:absolute;left:0;top:12px;height:2px;width:16%;background:var(--copper);box-shadow:0 0 12px var(--copper)}
-.stop{position:relative;display:grid;gap:8px;align-content:start}
-.stop::before{content:"";position:absolute;top:-34px;left:0;width:12px;height:12px;border-radius:50%;background:var(--void);border:2px solid #4a515c}
-.stop.now::before{border-color:var(--copper);background:var(--copper);animation:ping 2s ease-out infinite}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(212,135,74,.5)}100%{box-shadow:0 0 0 16px rgba(212,135,74,0)}}
-.stop .when{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.stop.now .when{color:var(--copper-hot)}
-.stop h3{font-size:28px;font-weight:800;font-stretch:115%}
-.stop p{color:var(--dim);font-size:17px}
-
-/* CONTACT */
-.contact{padding:120px 0 90px}
-.mail{display:block;font-family:var(--display);font-stretch:140%;font-weight:900;font-size:clamp(34px,7.4vw,108px);line-height:1;text-decoration:none;margin:18px 0 24px;
-  background:linear-gradient(90deg,var(--ink) 0%,var(--ink) 40%,var(--copper-hot) 50%,var(--ink) 60%,var(--ink) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;overflow-wrap:anywhere}
-@keyframes shine{from{background-position:100% 0}to{background-position:-150% 0}}
-.contact p{color:var(--dim);max-width:46ch}
-.copy{margin-top:22px}
-footer{border-top:1px solid var(--edge);padding:30px 0;color:var(--dim);font-size:14px;position:relative;z-index:1}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-
-@media (max-width:960px){
-  .rule{grid-template-columns:1fr;gap:8px}
-  .road{grid-template-columns:1fr;row-gap:56px}
-  .road::before,.road .done-line{display:none}
-  .nav-r a:not(.nav-cta){display:none}
-  .hero::after{background:linear-gradient(0deg,rgba(10,11,13,.97) 0%,rgba(10,11,13,.9) 60%,rgba(10,11,13,.55) 100%)}
-  .story{grid-template-columns:1fr;gap:0}
-  .stage{position:sticky;top:0;z-index:3;height:auto;order:-1;display:block;padding:12px 0 14px;margin:0 -4px 6px;background:var(--void);box-shadow:0 14px 18px -10px var(--void)}
-  .scenes{height:min(250px,34vh)}
-  .win{transform:none;font-size:12px;max-width:none}
-  .win .scene{padding:12px;gap:8px}
-  .inp{min-height:30px;padding:5px 8px}.inp.big{font-size:18px}
-  .step{min-height:34vh;justify-content:center;gap:8px;padding:10px 0 10px 16px;border-left:2px solid var(--edge);opacity:.35}
-  .step.on{border-left-color:var(--servo);opacity:1}
-  .step h3{font-size:26px}
-}
-@media (max-width:520px){
-  body{font-size:17px}
-  .logo b{font-size:15px}
-  .logo svg{width:32px;height:32px}
-  .nav-r a.nav-cta{padding:8px 12px}
-  .g2{grid-template-columns:1fr}
-  .hero h1 .ln{white-space:normal}
-}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .mail{color:var(--ink);background:none}
-}
-</style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Kodmo Lab", "url": "https://kodmolab.lt/", "logo": "https://kodmolab.lt/icon-192.png", "email": "info@kodmolab.lt", "description": "Lietuvos programinės įrangos studija. Kuriame programas smulkiam verslui, pirmasis produktas – autoserviso valdymo programa Kodmo Auto."}</script>
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/inter-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#08090b;--s1:#0f1114;--s2:#15181c;--ln:#22262c;--ink:#eceef1;--mut:#9aa1ab;--dim:#80878f;--cu:#d4874a;--cu2:#e9a873;--ok:#3fb27f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{margin:0;letter-spacing:-.03em;line-height:1.05}
+p{margin:0}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;transition:transform .2s,background .2s,box-shadow .2s}
+.btn.p{background:var(--ink);color:#08090b}.btn.p:hover{transform:translateY(-1px);box-shadow:0 8px 30px rgba(236,238,241,.2)}
+.btn.g{color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--ln)}.btn.g:hover{background:rgba(255,255,255,.09)}
+:focus-visible{outline:2px solid var(--cu);outline-offset:3px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cu2)}
+.sec{padding:140px 0 0}
+.sec h2{font-size:clamp(34px,5vw,60px);font-weight:800;margin:14px 0 18px}
+.sec .sub{color:var(--mut);font-size:18px;max-width:600px}
+
+/* nav */
+nav.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(8,9,11,.72);border-bottom:1px solid rgba(255,255,255,.06)}
+nav.top .w{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.brand img{width:26px;height:28px}
+.links{display:flex;gap:28px;font-size:14px;color:var(--mut)}
+.links a{text-decoration:none}.links a:hover{color:var(--ink)}
+@media(max-width:760px){.links{display:none}}
+
+/* hero */
+.hero{position:relative;padding:110px 0 40px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 420px at 75% 40%,rgba(212,135,74,.16),transparent 70%),radial-gradient(800px 500px at 10% 0,rgba(76,141,255,.06),transparent 70%);pointer-events:none}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 70% 60% at 60% 40%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 60% 40%,#000 20%,transparent 75%);pointer-events:none}
+.hero .w{position:relative;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);padding:6px 14px 6px 8px;border:1px solid var(--ln);border-radius:99px;background:rgba(255,255,255,.03)}
+.pill b{background:rgba(212,135,74,.15);color:var(--cu2);font-weight:600;padding:2px 8px;border-radius:99px}
+.hero h1{font-size:clamp(44px,6.6vw,88px);font-weight:800;margin:28px 0 24px;background:linear-gradient(180deg,#fff 30%,#a9afb8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--cu2),var(--cu));-webkit-background-clip:text;background-clip:text}
+.hero .lead{font-size:clamp(17px,1.8vw,20px);color:var(--mut);max-width:520px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+
+/* orbita */
+.orbit{position:relative;aspect-ratio:1;width:100%;max-width:520px;margin:0 auto}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.08)}
+.ring.r2{inset:16%;border-color:rgba(255,255,255,.06)}
+.ring.r3{inset:32%;border:1px dashed rgba(212,135,74,.25)}
+.core{position:absolute;inset:38%;border-radius:28%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#1b1e23,#0d0f12);border:1px solid rgba(255,255,255,.1);box-shadow:0 0 80px rgba(212,135,74,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+.core img{width:52%;height:auto}
+.spin{position:absolute;inset:0;animation:spin 60s linear infinite}
+.spin.s2{inset:16%;animation-duration:44s;animation-direction:reverse}
+.node{position:absolute;width:0;height:0;animation:spin 60s linear infinite reverse}
+.spin.s2 .node{animation-duration:44s;animation-direction:normal}
+.chip{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border-radius:14px;background:rgba(21,24,28,.9);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);white-space:nowrap;font-size:14px;font-weight:600;box-shadow:0 20px 50px rgba(0,0,0,.5);text-decoration:none}
+.chip img{width:34px;height:34px;border-radius:9px}
+.chip small{display:block;font-size:12px;font-weight:500;color:var(--ok)}
+.chip.on{border-color:rgba(212,135,74,.45);box-shadow:0 0 0 4px rgba(212,135,74,.08),0 20px 50px rgba(0,0,0,.5)}
+.chip.off{color:var(--dim)}.chip.off small{color:var(--dim)}
+.chip .q.v{border:1px solid rgba(212,135,74,.25);background:rgba(212,135,74,.08);color:var(--cu2)}
+.chip .q{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px dashed #3a3f47;color:#59606a;font-weight:700}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--cu2);box-shadow:0 0 14px var(--cu)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.node .chip{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+@media(max-width:900px){.hero{padding-top:72px}.hero .w{grid-template-columns:1fr}.orbit{width:72%;max-width:380px;margin-top:40px}}
+@media(max-width:600px){.chip{font-size:12px;padding:8px 10px 8px 8px;gap:8px}.chip img,.chip .q{width:28px;height:28px}.chip.val{padding:6px;font-size:0;gap:0}}
+
+/* juosta */
+.strip{border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);margin-top:70px}
+.strip .w{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-top:22px;padding-bottom:22px}
+.strip span{display:flex;gap:10px;align-items:center;color:var(--mut);font-size:15px}
+.strip svg{flex:none;color:var(--cu)}
+@media(max-width:760px){.strip .w{grid-template-columns:1fr 1fr}}
+
+/* produktai */
+.prod{margin-top:56px;position:relative;border-radius:22px;border:1px solid var(--ln);background:linear-gradient(180deg,#121418,#0c0e11);overflow:hidden;display:grid;grid-template-columns:.85fr 1.15fr;min-height:520px}
+.spot{position:relative}
+.spot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(212,135,74,.12),transparent 60%);opacity:var(--so,0);transition:opacity .3s}
+.prod .txt{padding:48px;display:flex;flex-direction:column;gap:18px;position:relative;z-index:1}
+.prod .ti{display:flex;align-items:center;gap:14px}
+.prod .ti img{width:56px;height:56px;border-radius:14px}
+.prod h3{font-size:34px;font-weight:800}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ok);background:rgba(63,178,127,.1);padding:3px 10px;border-radius:99px;margin-top:4px}
+.tag i{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:pul 2s infinite}
+@keyframes pul{50%{opacity:.3}}
+.prod p{color:var(--mut);font-size:17px}
+.feat{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;font-size:15px}
+.feat li{display:flex;gap:8px;align-items:center}
+.feat li::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;background:rgba(212,135,74,.15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%23e9a873' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.prod .more{margin-top:auto;display:flex;gap:12px;flex-wrap:wrap}
+.vis{position:relative;overflow:hidden}
+.vis .scr{position:absolute;left:6%;top:56px;width:150%;border-radius:12px;border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 100px rgba(0,0,0,.6);transform:translateY(var(--py,30px));transition:transform .1s linear}
+.vis .scr img{display:block;width:100%;height:auto;border-radius:12px}
+.vis .phone{position:absolute;right:7%;bottom:-40px;width:31%;max-width:200px;border-radius:26px;border:6px solid #1a1c20;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.7);transform:translateY(var(--pp,60px));transition:transform .1s linear;overflow:hidden}
+.vis .phone img{display:block;width:100%;height:auto}
+@media(max-width:900px){.prod{grid-template-columns:1fr}.prod .txt{padding:32px 24px}.vis{height:340px}.vis .scr{top:20px;left:24px;width:170%}.vis .phone{bottom:-30px;width:36%}}
+@media(max-width:480px){.feat{grid-template-columns:1fr}}
+
+.next{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.soon{position:relative;border-radius:22px;border:1px dashed #2c3036;background:repeating-linear-gradient(135deg,rgba(255,255,255,.015) 0 10px,transparent 10px 20px);padding:32px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.soon .q{width:48px;height:48px;border-radius:13px;border:1px dashed #3a3f47;display:grid;place-items:center;color:#59606a;font-weight:800;font-size:20px}
+.soon h3{font-size:22px;color:#c3c8cf;margin-top:18px}
+.soon p{color:var(--dim);font-size:15px;margin-top:6px}
+.soon .bar{height:4px;border-radius:4px;background:#1b1e22;margin-top:20px;overflow:hidden}
+.soon .bar i{display:block;height:100%;width:var(--v,0%);background:linear-gradient(90deg,var(--cu),var(--cu2));transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+.soon .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:8px}
+@media(max-width:760px){.next{grid-template-columns:1fr}}
+
+/* principai */
+.pr{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+.card{border-radius:20px;border:1px solid var(--ln);background:var(--s1);padding:32px;overflow:hidden}
+.card .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(212,135,74,.1);color:var(--cu2);border:1px solid rgba(212,135,74,.2)}
+.card h3{font-size:22px;margin:24px 0 10px}
+.card p{color:var(--mut)}
+.card .num{font-size:13px;color:var(--dim);font-weight:600;float:right}
+.card.in .ic svg .dr{stroke-dashoffset:0}
+.ic svg .dr{stroke-dasharray:80;stroke-dashoffset:80;transition:stroke-dashoffset 1.4s .3s ease}
+@media(max-width:900px){.pr{grid-template-columns:1fr}}
+
+/* planai */
+.tl{position:relative;margin-top:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:11px;height:2px;background:var(--ln)}
+.tl .prog{position:absolute;left:0;top:11px;height:2px;width:0;background:linear-gradient(90deg,var(--cu),var(--cu2));box-shadow:0 0 12px var(--cu);transition:width 1.8s cubic-bezier(.2,.7,.2,1)}
+.tl.in .prog{width:18%}
+.st{position:relative;padding-top:44px}
+.st::before{content:"";position:absolute;top:4px;left:0;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid #3a3f47}
+.st.now::before{border-color:var(--cu);background:var(--cu);box-shadow:0 0 0 6px rgba(212,135,74,.15),0 0 20px var(--cu)}
+.st .when{font-size:13px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.st.now .when{color:var(--cu2)}
+.st h3{font-size:21px;margin:10px 0 8px}
+.st p{color:var(--mut);font-size:15px;max-width:330px}
+@media(max-width:760px){.tl{grid-template-columns:1fr;gap:28px;padding-left:34px}.tl::before{left:7px;right:auto;top:0;bottom:0;width:2px;height:auto}.tl .prog{left:7px;top:0;width:2px;height:0;transition:height 1.8s}.tl.in .prog{width:2px;height:20%}.st{padding-top:0}.st::before{left:-34px;top:2px}}
+
+/* kontaktai */
+.end{margin-top:140px;position:relative;text-align:center;padding:110px 24px;border-top:1px solid var(--ln);overflow:hidden}
+.end::before{content:"";position:absolute;left:50%;top:0;width:900px;height:500px;transform:translate(-50%,-55%);background:radial-gradient(closest-side,rgba(212,135,74,.25),transparent);pointer-events:none}
+.end h2{font-size:clamp(36px,5.5vw,64px);font-weight:800;position:relative}
+.end p{color:var(--mut);font-size:18px;margin:18px auto 32px;max-width:520px;position:relative}
+.mail{position:relative;display:inline-flex;align-items:center;gap:12px;font-size:clamp(20px,3vw,30px);font-weight:700;text-decoration:none;padding:14px 26px;border-radius:16px;border:1px solid rgba(212,135,74,.35);background:rgba(212,135,74,.06);transition:.25s}
+.mail:hover{background:rgba(212,135,74,.14);transform:translateY(-2px)}
+.mail span{color:var(--cu2);transition:transform .25s}.mail:hover span{transform:translateX(4px)}
+footer{border-top:1px solid var(--ln);color:var(--dim);font-size:14px}
+footer .w{display:flex;justify-content:space-between;gap:16px;padding-top:28px;padding-bottom:40px;flex-wrap:wrap}
+footer a{text-decoration:none}footer a:hover{color:var(--ink)}
+.note{color:var(--dim);font-size:13px;margin-top:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
 </head>
 <body>
 
-<nav>
-  <div class="wrap">
-    <a class="logo" href="#" aria-label="Kodmo Lab">
-      <svg aria-hidden="true" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#111419"/><g transform="translate(-0.545 -1.800) scale(0.13214)"><defs><linearGradient id="kl1t" gradientUnits="userSpaceOnUse" x1="566" y1="105" x2="462" y2="245"><stop offset=".25" stop-color="#d4874a"/><stop offset="1" stop-color="#d4874a" stop-opacity="0"/></linearGradient>
-<linearGradient id="kl1b" gradientUnits="userSpaceOnUse" x1="566" y1="682" x2="462" y2="542"><stop offset=".25" stop-color="#d4874a"/><stop offset="1" stop-color="#d4874a" stop-opacity="0"/></linearGradient>
-<mask id="kl1" maskUnits="userSpaceOnUse" x="0" y="0" width="780" height="780">
-<path fill="#fff" d="M137 112H278a12 12 0 0 1 12 12V660a12 12 0 0 1-12 12H137a12 12 0 0 1-12-12V124a12 12 0 0 1 12-12z"/><path fill="#fff" d="M285 312H340L527 115H640L432 393.5L640 672H527L340 475H285z"/>
-<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M566 105L352 393.5L566 682" stroke-width="14" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M268 246Q218 246 218 292V348Q218 391 168 391Q218 391 218 434V500Q218 546 268 546" stroke-width="30"/></g></mask></defs>
-<rect x="0" y="0" width="780" height="780" fill="#f3efe9" mask="url(#kl1)"/>
-<path d="M561 112L462 245" stroke="url(#kl1t)" stroke-width="14" fill="none"/><path d="M561 672L462 539" stroke="url(#kl1b)" stroke-width="14" fill="none"/>
-<path d="M568 286Q604 286 604 320V356Q604 391 638 391Q604 391 604 426V462Q604 496 568 496" fill="none" stroke="#d4874a" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
-      <b>KODMO<span>/</span>LAB</b>
-    </a>
-    <div class="nav-r">
-      <a href="/auto/">Kodmo Auto</a>
-      <a href="#principai">Principai</a>
-      <a class="nav-cta" href="mailto:info@kodmolab.lt?subject=U%C5%BEklausa%20i%C5%A1%20kodmolab.lt">Susisiekti</a>
-    </div>
-  </div>
-</nav>
+<nav class="top"><div class="w">
+  <a class="brand" href="/"><img src="/logo/kodmo-lab-mark.svg" width="535" height="580" alt="">Kodmo Lab</a>
+  <div class="links"><a href="#produktai">Produktai</a><a href="#principai">Principai</a><a href="#planai">Planai</a></div>
+  <a class="btn p" href="#kontaktai" style="min-height:38px;padding:0 16px;font-size:14px">Susisiekti</a>
+</div></nav>
+<main>
 
 <header class="hero">
-  <canvas id="pcb" aria-hidden="true"></canvas>
-  <div class="wrap hero-txt">
-    <div class="eyebrow">Programinės įrangos studija · Lietuva</div>
-    <h1 id="h1" aria-label="Programos, sukurtos iš patirties." style="margin-top:14px"><span class="ln">Programos,</span> <span class="ln">sukurtos iš</span> <span class="ln c">patirties.</span></h1>
-    <p class="lead">Kuriame programinę įrangą smulkiam verslui: paprastą naudoti, patikimą ir veikiančią net be interneto.</p>
-    <div class="btns">
-      <a class="btn cu mag" href="/auto/">Mūsų produktas</a>
-      <a class="btn mag" href="mailto:info@kodmolab.lt?subject=U%C5%BEklausa%20i%C5%A1%20kodmolab.lt">Susisiekti</a>
+  <div class="grid-bg"></div>
+  <div class="w">
+    <div>
+      <span class="pill rv"><b>Studija</b> Programinė įranga · Lietuva</span>
+      <h1 class="rv">Programos, sukurtos <em>iš&nbsp;patirties</em></h1>
+      <p class="lead rv">Kuriame programinę įrangą smulkiam verslui: paprastą naudoti, patikimą ir veikiančią net be interneto.</p>
+      <div class="cta rv"><a class="btn p" href="#produktai">Mūsų produktai</a><a class="btn g" href="#kontaktai">Susisiekti</a></div>
+    </div>
+    <div class="orbit rv" aria-hidden="true">
+      <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <div class="spin">
+        <div class="node" style="left:50%;top:0"><a class="chip on" href="#produktai" tabindex="-1"><img src="/auto/logo/kodmo-auto-icon.svg" width="512" height="512" alt="">Kodmo Auto<small>Testuojama</small></a></div>
+        <div class="node" style="left:7%;top:75%"><span class="chip val"><span class="q v"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l20 20M8.5 16.5a5 5 0 017 0M5 12.9a10 10 0 015.2-2.8M19 12.9a10 10 0 00-2.4-1.7M12 20h.01"/></svg></span>Be interneto</span></div>
+        <span class="spark" style="left:93%;top:75%"></span>
+      </div>
+      <div class="spin s2">
+        <div class="node" style="left:100%;top:50%"><span class="chip val"><span class="q v"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span>Duomenys pas jus</span></div>
+        <span class="spark" style="left:0;top:50%;opacity:.6"></span>
+      </div>
+      <div class="core"><img src="/logo/kodmo-lab-mark.svg" width="535" height="580" alt=""></div>
     </div>
   </div>
+  <div class="strip"><div class="w">
+    <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l20 20M8.5 16.5a5 5 0 017 0M5 12.9a10 10 0 015.2-2.8M19 12.9a10 10 0 00-2.4-1.7M12 20h.01"/></svg>Veikia be interneto</span>
+    <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Duomenys lieka pas jus</span>
+    <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Ryšys tiesiai su kūrėjais</span>
+    <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Sukurta Lietuvoje</span>
+  </div></div>
 </header>
 
-<div class="strip" aria-hidden="true">
-  <div class="track">
-    <span>Programinė įranga</span><i>◆</i><span>Veikia be interneto</span><i>◆</i><span>Duomenys lieka pas jus</span><i>◆</i><span>Tiesioginis ryšys su kūrėjais</span><i>◆</i><span>Sukurta Lietuvoje</span><i>◆</i>
-    <span>Programinė įranga</span><i>◆</i><span>Veikia be interneto</span><i>◆</i><span>Duomenys lieka pas jus</span><i>◆</i><span>Tiesioginis ryšys su kūrėjais</span><i>◆</i><span>Sukurta Lietuvoje</span><i>◆</i>
+<section class="sec" id="produktai"><div class="w">
+  <div class="eyebrow rv">Produktai</div>
+  <h2 class="rv">Ką kuriame</h2>
+  <p class="sub rv">Kiekviena programa skirta vienai sričiai ir daro savo darbą gerai.</p>
+
+  <article class="prod spot rv">
+    <div class="txt">
+      <div class="ti"><img src="/auto/logo/kodmo-auto-icon.svg" width="512" height="512" alt=""><div><h3>Kodmo Auto</h3><span class="tag"><i></i>Testuojama servisuose</span></div></div>
+      <p>Autoserviso valdymo programa Windows kompiuteriui. Nuo valstybinio numerio iki apmokėtos sąskaitos – vienoje vietoje.</p>
+      <ul class="feat">
+        <li>Darbai ir būsenos</li><li>Klientai ir automobiliai</li>
+        <li>Sandėlis ir rezervacijos</li><li>PVM sąskaitos ir skolos</li>
+        <li>VTA priminimai</li><li>Mechanikai telefone</li>
+      </ul>
+      <div class="more"><a class="btn p" href="/auto/">Daugiau apie Kodmo Auto →</a></div>
+    </div>
+    <div class="vis">
+      <div class="scr"><img src="/auto/img/darbai.webp" width="2660" height="1320" alt="Kodmo Auto darbų sąrašas"></div>
+      <div class="phone"><img src="/auto/img/tel-darbai.webp" width="585" height="1266" alt="Kodmo Auto telefone"></div>
+    </div>
+  </article>
+
+</div></section>
+
+<section class="sec" id="principai"><div class="w">
+  <div class="eyebrow rv">Principai</div>
+  <h2 class="rv">Kaip dirbame</h2>
+  <div class="pr">
+    <div class="card spot rv"><span class="num">01</span><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="dr" d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div><h3>Sprendimai iš patirties</h3><p>Produktus kuriame remdamiesi realiu darbu ir glaudžiai bendradarbiaudami su jų naudotojais.</p></div>
+    <div class="card spot rv"><span class="num">02</span><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="dr" d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path class="dr" d="M9 12l2 2 4-4"/></svg></div><h3>Duomenų saugumas</h3><p>Programos veikia jūsų kompiuteryje. Duomenys saugomi tik pas jus, mes prie jų prieigos neturime.</p></div>
+    <div class="card spot rv"><span class="num">03</span><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="dr" d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><h3>Tiesioginis ryšys</h3><p>Į klausimus atsako patys kūrėjai, be tarpininkų.</p></div>
   </div>
-</div>
+</div></section>
 
-<main id="main">
-  <div class="spine-box" aria-hidden="true"><div class="wrap"><svg id="spine"></svg></div></div>
+<section class="sec" id="planai"><div class="w">
+  <div class="eyebrow rv">Planai</div>
+  <h2 class="rv">Kas toliau</h2>
+  <p class="sub rv">Tikslias datas skelbsime, kai jos bus patvirtintos.</p>
+  <div class="tl rv">
+    <i class="prog"></i>
+    <div class="st now"><div class="when">Dabar</div><h3>Kodmo Auto testavimas</h3><p>Programa testuojama veikiančiuose autoservisuose. Testavime dalyvaujantiems servisams bus taikoma nuolaida.</p></div>
+    <div class="st"><div class="when">Po testavimo</div><h3>Komercinė versija</h3><p>Kainų paskelbimas ir diegimas naujiems klientams.</p></div>
+    <div class="st"><div class="when">Toliau</div><h3>Plėtra</h3><p>Programos ir kitoms verslo sritims, pagal tuos pačius principus.</p></div>
+  </div>
+</div></section>
 
-  <section id="servo">
-    <div class="wrap in">
-      <div class="servo-h" data-node>
-        <div class="chips"><span class="chip">Autoserviso valdymo programa · Windows</span><span class="chip live">Testavimo etapas</span></div>
-        <h2>Kodmo Auto</h2>
-        <p>Darbai, klientai, automobiliai, sandėlis, sąskaitos ir mokėjimai vienoje sistemoje. Štai kaip automobilis keliauja per programą.</p>
-      </div>
+<section class="end" id="kontaktai">
+  <h2 class="rv">Parašykite mums</h2>
+  <p class="rv">Dėl Kodmo Auto testavimo, bendradarbiavimo ar kitais klausimais.</p>
+  <a class="mail rv" href="mailto:info@kodmolab.lt">info@kodmolab.lt <span>→</span></a>
+</section>
 
-      <div class="story">
-        <div class="steps">
-          <div class="step on" data-i="0"><span class="k">01 / 05</span><h3>Valstybinis numeris</h3><p>Darbas pradedamas nuo numerio. Paieška prasideda automatiškai, vos įvedus kelis simbolius.</p></div>
-          <div class="step" data-i="1"><span class="k">02 / 05</span><h3>Klientas jau žinomas</h3><p>Jei klientas lankėsi anksčiau, programa pati užpildo jo kontaktus ir automobilio duomenis: markę, modelį, VIN, VTA datą.</p></div>
-          <div class="step" data-i="2"><span class="k">03 / 05</span><h3>Darbai ir dalys</h3><p>Darbai pasirenkami iš katalogo, dalys iš sandėlio. Priskirtos dalys rezervuojamos ir kitam darbui nebesiūlomos.</p></div>
-          <div class="step" data-i="3"><span class="k">04 / 05</span><h3>Remontas</h3><p>Mechanikas keičia darbo būseną ir rašo pastabas, taip pat ir telefonu. Įrašai saugomi su laiku ir autoriumi.</p></div>
-          <div class="step" data-i="4"><span class="k">05 / 05</span><h3>Sąskaita ir apmokėjimas</h3><p>Sąskaita sukuriama iš atlikto darbo: PVM, serija ir numeris parenkami automatiškai. Apmokėjimas gali būti ir dalinis.</p>
-            <div><a class="more-link mag" id="servoLink" href="#">Daugiau apie Kodmo Auto <span aria-hidden="true">→</span></a></div></div>
-        </div>
-
-        <div class="stage">
-          <div class="dots" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
-          <div class="win" id="win" aria-label="Kodmo Auto programos lango iliustracija">
-            <div class="tb"><span id="wtitle">➕ Naujas darbas</span><span class="ctl">–☐✕</span></div>
-            <div class="scenes">
-              <div class="scene on" data-s="0"><div class="stg" style="display:grid;gap:12px">
-                <div class="fld"><label>Valstybinis numeris</label><div class="inp big f caret" id="typed">PVZ 001</div></div>
-                <div class="g2"><div class="fld"><label>Klientas</label><div class="inp"></div></div><div class="fld"><label>Telefonas</label><div class="inp"></div></div></div>
-                <div class="g2"><div class="fld"><label>Markė / modelis</label><div class="inp"></div></div><div class="fld"><label>VTA iki</label><div class="inp"></div></div></div>
-              </div></div>
-              <div class="scene" data-s="1"><div class="stg" style="display:grid;gap:12px">
-                <div class="fld"><label>Valstybinis numeris</label><div class="inp big f">PVZ 001</div></div>
-                <div class="g2"><div class="fld"><label>Klientas</label><div class="inp f">Vardenis Pavardenis</div></div><div class="fld"><label>Telefonas</label><div class="inp f">+370 000 00001</div></div></div>
-                <div class="g2"><div class="fld"><label>Markė / modelis</label><div class="inp f">Škoda Octavia, 2012</div></div><div class="fld"><label>VTA iki</label><div class="inp f">2027-03-18</div></div></div>
-                <div class="fld"><label>VIN</label><div class="inp f">TMB00000000000001</div></div>
-              </div></div>
-              <div class="scene" data-s="2"><div class="stg" style="display:grid;gap:8px">
-                <div class="li"><span class="ok">✓</span><span>Alyva 5W-30</span><span class="q">4,5 l</span><span class="tag">rezervuota</span></div>
-                <div class="li"><span class="ok">✓</span><span>Alyvos filtras</span><span class="q">1 vnt.</span><span class="tag">rezervuota</span></div>
-                <div class="li"><span class="ok">✓</span><span>Stabdžių kaladėlės</span><span class="q">1 kompl.</span><span class="tag">rezervuota</span></div>
-                <div class="li"><span class="ok">✓</span><span>Tepalų keitimas</span><span class="q">0,5 val.</span><span class="q">katalogas</span></div>
-                <div class="li"><span class="ok">✓</span><span>Kaladėlių keitimas</span><span class="q">0,7 val.</span><span class="q">katalogas</span></div>
-              </div></div>
-              <div class="scene" data-s="3"><div class="stg" style="display:grid;gap:12px">
-                <div style="display:flex;justify-content:space-between;align-items:center"><span class="plate">PVZ 001</span><span class="mono" style="font-size:12px;color:#868d97">Mechanikas: Tomas</span></div>
-                <div class="flowst"><span class="pill p-acc">🟡 Priimtas</span><span class="arr">→</span><span class="pill p-run">🔵 Vykdomas</span><span class="arr">→</span><span class="pill p-done">🟢 Atliktas</span></div>
-                <div class="note"><small>10-14 11:20 · Tomas</small>Pakeistos galinės kaladėlės, diskai tvarkingi.</div>
-                <div class="note"><small>10-14 10:42 · Tomas</small>Galinės kaladėlės likę ~3 mm, keičiam.</div>
-              </div></div>
-              <div class="scene" data-s="4"><div class="stg" style="display:grid;gap:10px">
-                <div class="inv">
-                  <h4>PVM SĄSKAITA FAKTŪRA</h4><div class="sn">ASP 2026-014 · PVZ 001</div>
-                  <div class="r"><span>Alyva 5W-30, 4,5 l</span><span>40,50 €</span></div>
-                  <div class="r"><span>Alyvos filtras</span><span>9,90 €</span></div>
-                  <div class="r"><span>Stabdžių kaladėlės</span><span>34,00 €</span></div>
-                  <div class="r"><span>Darbas, 1,2 val.</span><span>39,05 €</span></div>
-                  <div class="r"><span>PVM 21 %</span><span>25,92 €</span></div>
-                  <div class="t"><span>Iš viso</span><b>149,37 €</b></div>
-                  <div class="stamp">APMOKĖTA</div>
-                </div>
-              </div></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="principai">
-    <div class="wrap in">
-      <div class="head" data-node><h2>Principai</h2></div>
-      <div class="rules">
-        <div class="rule"><span class="n">01</span><h3>Sprendimai iš patirties</h3><p>Produktus kuriame remdamiesi realiu darbu ir glaudžiai bendradarbiaudami su jų naudotojais.</p></div>
-        <div class="rule"><span class="n">02</span><h3>Duomenų saugumas</h3><p>Mūsų programos veikia jūsų kompiuteryje. Duomenys saugomi tik pas jus, mes prie jų neturime prieigos.</p></div>
-        <div class="rule"><span class="n">03</span><h3>Tiesioginis ryšys</h3><p>Į klausimus atsako patys kūrėjai, be tarpininkų.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="planai">
-    <div class="wrap in">
-      <div class="head" data-node><h2>Planai</h2><p>Tikslias datas skelbsime, kai jos bus patvirtintos.</p></div>
-      <div class="road">
-        <div class="done-line"></div>
-        <div class="stop now"><span class="when">Dabar</span><h3>Kodmo Auto testavimas</h3><p>Programa testuojama veikiančiuose autoservisuose. Testavime dalyvaujantiems servisams bus taikoma nuolaida.</p></div>
-        <div class="stop"><span class="when">Po testavimo</span><h3>Kodmo Auto komercinė versija</h3><p>Kainų paskelbimas ir diegimas naujiems klientams.</p></div>
-        <div class="stop"><span class="when">Ateityje</span><h3>Nauji produktai</h3><p>Dar dvi programos yra planavimo etape.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="contact" id="kontaktai">
-    <div class="wrap in">
-      <div data-node><div class="eyebrow">Kontaktai</div></div>
-      <a class="mail" href="mailto:info@kodmolab.lt?subject=U%C5%BEklausa%20i%C5%A1%20kodmolab.lt">info@kodmolab.lt</a>
-      <p>Dėl Kodmo Auto testavimo, bendradarbiavimo ar kitais klausimais rašykite el. paštu.</p>
-      <a class="btn cu copy mag" href="mailto:info@kodmolab.lt?subject=U%C5%BEklausa%20i%C5%A1%20kodmolab.lt">Susisiekti <span aria-hidden="true">→</span></a>
-    </div>
-  </section>
 </main>
-
-<footer>
-  <div class="wrap">
-    <span>© 2026 Kodmo Lab · Lietuva</span>
-    <!-- Rekvizitai: įrašyti po IV registracijos -->
-    <span class="mono">kodmolab.lt</span>
-  </div>
-</footer>
+<footer><div class="w"><span>© 2026 Kodmo Lab · Lietuva</span><span><a href="/auto/">Kodmo Auto</a> · <a href="mailto:info@kodmolab.lt">info@kodmolab.lt</a></span></div></footer>
 
 <script>
-/* Servo puslapio adresas. Svetainėje: "/servo/". Prototipe – bandomasis puslapis. */
-const SERVO_URL = "/auto/";
-document.getElementById("servoLink").href = SERVO_URL;
-
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const fine = matchMedia("(pointer: fine)").matches;
-const rnd = (a, b) => a + Math.random() * (b - a);
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-/* ---------- 1. Antraštė: raidės + dekodavimas + reakcija į pelę ---------- */
-(function(){
-  const h = document.getElementById("h1");
-  const chars = [];
-  h.querySelectorAll(".ln").forEach(ln => {
-    const txt = ln.textContent; ln.textContent = "";
-    for (const c of txt) {
-      if (c === " ") { ln.appendChild(document.createTextNode(" ")); continue; }
-      const s = document.createElement("span"); s.className = "ch"; s.textContent = c; s.dataset.c = c; s.setAttribute("aria-hidden", "true");
-      ln.appendChild(s); chars.push(s);
-    }
-  });
-  /* aukštis užfiksuojamas, kad animacija ir šrifto įkėlimas nestumdytų puslapio (CLS) */
-  let lockT = 0;
-  const lock = () => { h.style.height = ""; h.style.height = h.offsetHeight + "px"; };
-  lock();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(lock);
-  addEventListener("resize", () => { clearTimeout(lockT); lockT = setTimeout(lock, 150); });
-  if (reduce) return;
-  const glyphs = "01<>/\\#_*+=KODMLAB";
-  /* „dekodavimas": raidžių plotis užfiksuojamas, kad keičiami simboliai nestumdytų eilučių (CLS) */
-  function scramble(){
-    chars.forEach(s => { s.style.width = s.getBoundingClientRect().width + "px"; s.style.textAlign = "center"; });
-    let f = 0;
-    const t = setInterval(() => {
-      f++;
-      chars.forEach((s, i) => { s.textContent = f >= 6 + i * 1.2 ? s.dataset.c : glyphs[(Math.random() * glyphs.length) | 0]; });
-      if (f > 6 + chars.length * 1.2) { clearInterval(t); chars.forEach(s => { s.textContent = s.dataset.c; s.style.width = ""; s.style.textAlign = ""; }); }
-    }, 40);
-  }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(scramble); else scramble();
-
-  if (!fine) return;
-  let mx = -9999, my = -9999, raf = 0;
-  const hero = h.closest(".hero");
-  function upd(){
-    raf = 0;
-    for (const s of chars) {
-      const r = s.getBoundingClientRect();
-      const d = Math.hypot(r.left + r.width / 2 - mx, r.top + r.height / 2 - my);
-      const k = clamp(1 - d / 260, 0, 1);
-      s.style.fontVariationSettings = `"wght" ${Math.round(760 + 140 * k)}, "wdth" ${Math.round(112 + 38 * k)}`;
-      s.style.color = k > .55 ? "var(--copper-hot)" : "";
-    }
-  }
-  hero.addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; if (!raf) raf = requestAnimationFrame(upd); });
-  hero.addEventListener("pointerleave", () => { mx = my = -9999; if (!raf) raf = requestAnimationFrame(upd); });
+(()=>{
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('in');
+  if(t.dataset.v){const b=t.querySelector('.bar i');setTimeout(()=>b.style.setProperty('--v',t.dataset.v),200)}
+  io.unobserve(t)}),{threshold:.2});
+document.querySelectorAll('.rv,.card').forEach(el=>io.observe(el));
+// šviesa paskui pelę (tik pelei; telefone nereikia)
+if(matchMedia('(hover:hover)').matches){document.querySelectorAll('.spot').forEach(c=>{
+  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');c.style.setProperty('--so',1)});
+  c.addEventListener('pointerleave',()=>c.style.setProperty('--so',0))})}
+// produkto vaizdai juda slenkant (veikia ir telefone)
+const vis=document.querySelector('.vis'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function par(){if(rm)return;const r=vis.getBoundingClientRect(),h=innerHeight,p=Math.min(1,Math.max(0,(h-r.top)/(h+r.height)));
+  vis.style.setProperty('--py',(30-60*p)+'px');vis.style.setProperty('--pp',(70-110*p)+'px')}
+addEventListener('scroll',par,{passive:true});par();
 })();
-
-/* ---------- 2. PCB drobė ---------- */
-(function(){
-  const cv = document.getElementById("pcb"), ctx = cv.getContext("2d");
-  let W, H, dpr, G, traces = [], pulses = [], stat, hot, mouse = {x:-999, y:-999, on:false}, running = false, last = 0, spawnAcc = 0;
-  const DIRS = [[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
-
-  function build(){
-    dpr = Math.min(2, devicePixelRatio || 1);
-    const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
-    cv.width = W * dpr; cv.height = H * dpr;
-    G = W < 600 ? 22 : 28;
-    const cols = Math.ceil(W / G) + 1, rows = Math.ceil(H / G) + 1;
-    const occ = new Set(), key = (c, r) => c + "," + r;
-    traces = [];
-    const target = Math.round(cols * rows / 26);
-    let tries = 0;
-    while (traces.length < target && tries++ < target * 12) {
-      let c = (Math.random() * cols) | 0, r = (Math.random() * rows) | 0;
-      if (occ.has(key(c, r))) continue;
-      let d = ((Math.random() * 4) | 0) * 2; // pradžia – tiesiai
-      const cells = [[c, r]], pts = [[c, r]];
-      const len = (rnd(6, 34)) | 0;
-      for (let s = 0; s < len; s++) {
-        if (Math.random() < .16) { const nd = (d + (Math.random() < .5 ? 1 : 7)) % 8; d = nd; pts.push([c, r]); }
-        const nc = c + DIRS[d][0], nr = r + DIRS[d][1];
-        if (nc < 0 || nr < 0 || nc >= cols || nr >= rows || occ.has(key(nc, nr))) break;
-        c = nc; r = nr; cells.push([c, r]);
-      }
-      if (cells.length < 5) continue;
-      pts.push([c, r]);
-      cells.forEach(([a, b]) => occ.add(key(a, b)));
-      // suvienodinti taškus ir ilgius
-      const P = []; let L = 0; const acc = [0];
-      pts.forEach(([a, b], i) => {
-        const p = [a * G, b * G];
-        if (P.length && P[P.length-1][0] === p[0] && P[P.length-1][1] === p[1]) return;
-        if (P.length) { L += Math.hypot(p[0] - P[P.length-1][0], p[1] - P[P.length-1][1]); acc.push(L); }
-        P.push(p);
-      });
-      if (P.length < 2) continue;
-      const via = Math.random() < .35;
-      const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cy = P.reduce((s, p) => s + p[1], 0) / P.length;
-      traces.push({P, acc, L, via, cx, cy});
-    }
-    stat = render("rgba(212,135,74,.20)", "rgba(212,135,74,.32)", 1.6);
-    hot  = render("rgba(255,207,150,.85)", "rgba(255,207,150,1)", 2.2);
-    draw(0);
-  }
-
-  function render(line, pad, w){
-    const o = document.createElement("canvas"); o.width = cv.width; o.height = cv.height;
-    const c = o.getContext("2d"); c.scale(dpr, dpr);
-    c.strokeStyle = line; c.lineWidth = w; c.lineCap = "round"; c.lineJoin = "round";
-    for (const t of traces) {
-      c.beginPath(); c.moveTo(t.P[0][0], t.P[0][1]);
-      for (let i = 1; i < t.P.length; i++) c.lineTo(t.P[i][0], t.P[i][1]);
-      c.stroke();
-      for (const p of [t.P[0], t.P[t.P.length-1]]) {
-        c.fillStyle = pad; c.beginPath(); c.arc(p[0], p[1], 3.6, 0, 7); c.fill();
-        c.fillStyle = "#0a0b0d"; c.beginPath(); c.arc(p[0], p[1], 1.4, 0, 7); c.fill();
-      }
-      if (t.via) { const m = t.P[(t.P.length / 2) | 0]; c.strokeStyle = pad; c.beginPath(); c.arc(m[0], m[1], 5, 0, 7); c.stroke(); c.strokeStyle = line; }
-    }
-    return o;
-  }
-
-  function at(t, d){
-    let i = 1; while (i < t.acc.length && t.acc[i] < d) i++;
-    if (i >= t.P.length) return t.P[t.P.length-1];
-    const a = t.P[i-1], b = t.P[i], k = (d - t.acc[i-1]) / (t.acc[i] - t.acc[i-1] || 1);
-    return [a[0] + (b[0]-a[0]) * k, a[1] + (b[1]-a[1]) * k];
-  }
-  function spawn(t, rev){ if (pulses.length < 140) pulses.push({t, d:0, v:rnd(140, 320), rev: !!rev, tail:rnd(26, 60)}); }
-  function nearest(x, y, n){
-    return traces.map(t => [t, Math.hypot(t.cx - x, t.cy - y)]).sort((a, b) => a[1] - b[1]).slice(0, n).map(a => a[0]);
-  }
-
-  function draw(dt){
-    ctx.setTransform(1,0,0,1,0,0);
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.drawImage(stat, 0, 0);
-    if (mouse.on) {
-      for (const [R, a] of [[180, .25], [110, .45], [55, .8]]) {
-        ctx.save(); ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(mouse.x * dpr, mouse.y * dpr, R * dpr, 0, 7); ctx.clip(); ctx.drawImage(hot, 0, 0); ctx.restore();
-      }
-    }
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.lineCap = "round";
-    for (let i = pulses.length - 1; i >= 0; i--) {
-      const p = pulses[i]; p.d += p.v * dt;
-      if (p.d - p.tail > p.t.L) { pulses.splice(i, 1); continue; }
-      const head = Math.min(p.d, p.t.L), tailD = Math.max(0, p.d - p.tail);
-      const map = d => at(p.t, p.rev ? p.t.L - d : d);
-      ctx.strokeStyle = "rgba(255,207,150,.55)"; ctx.lineWidth = 2.4;
-      ctx.beginPath(); const s = map(tailD); ctx.moveTo(s[0], s[1]);
-      for (let d = tailD + 6; d < head; d += 6) { const q = map(d); ctx.lineTo(q[0], q[1]); }
-      const h = map(head); ctx.lineTo(h[0], h[1]); ctx.stroke();
-      if (p.d <= p.t.L) { ctx.fillStyle = "#fff4e0"; ctx.shadowColor = "#ffcf96"; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(h[0], h[1], 2.6, 0, 7); ctx.fill(); ctx.shadowBlur = 0; }
-    }
-  }
-
-  function loop(ts){
-    if (!running) return;
-    const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
-    spawnAcc += dt;
-    while (spawnAcc > .09) { spawnAcc -= .09; spawn(traces[(Math.random() * traces.length) | 0], Math.random() < .5); }
-    if (mouse.on && Math.random() < .25) { const n = nearest(mouse.x, mouse.y, 4); spawn(n[(Math.random() * n.length) | 0], Math.random() < .5); }
-    draw(dt);
-    requestAnimationFrame(loop);
-  }
-
-  const hero = cv.parentElement;
-  hero.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.on = true; if (reduce) draw(0); });
-  hero.addEventListener("pointerleave", () => { mouse.on = false; if (reduce) draw(0); });
-  hero.addEventListener("pointerdown", e => {
-    if (e.target.closest("a,button")) return;
-    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    nearest(x, y, 14).forEach(t => { spawn(t, false); spawn(t, true); });
-  });
-
-  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(build, 200); });
-  build();
-  if (!reduce) {
-    new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !running) { running = true; last = performance.now(); requestAnimationFrame(loop); } else if (!v) running = false; }).observe(cv);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) running = false; else if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } });
-  }
-})();
-
-
-
-/* ---------- 3. Servo istorija slenkant ---------- */
-(function(){
-  const steps = [...document.querySelectorAll(".step")], scenes = [...document.querySelectorAll(".scene")], dots = [...document.querySelectorAll(".dots i")];
-  const titles = ["➕ Naujas darbas", "➕ Naujas darbas", "✏ Darbai ir dalys", "🔧 Darbas #216 — PVZ 001", "💰 Sąskaita faktūra"];
-  const wt = document.getElementById("wtitle"), typed = document.getElementById("typed");
-  let cur = 0, typing = 0;
-  function typeIt(){
-    if (reduce) return;
-    const id = ++typing; typed.textContent = ""; let i = 0;
-    (function nx(){ if (id !== typing) return; if (i < 7) { typed.textContent += "PVZ 001"[i++]; setTimeout(nx, 130); } })();
-  }
-  function go(i){
-    if (i === cur) return; cur = i;
-    steps.forEach((s, k) => s.classList.toggle("on", k === i));
-    scenes.forEach((s, k) => s.classList.toggle("on", k === i));
-    wt.textContent = titles[i];
-    if (i === 0) typeIt();
-  }
-  // Sekimas slenkant (kompiuteryje ir telefone). Kompiuteryje – ekrano vidurys,
-  // telefone – linija po prilipusiu langu, kad tekstas niekada nebūtų po juo.
-  const box = steps[0].parentElement, bars = dots.map(d => d.firstElementChild), n = steps.length;
-  const mob = matchMedia("(max-width:960px)"), stageEl = document.querySelector(".stage");
-  function track(){
-    const r = box.getBoundingClientRect();
-    let line = innerHeight / 2;
-    if (mob.matches) { const sb = stageEl.getBoundingClientRect().bottom; line = sb + (innerHeight - sb) * .62; }
-    const p = clamp((line - r.top) / r.height, 0, .9999);
-    const i = Math.floor(p * n), frac = p * n - i;
-    bars.forEach((b, k) => b.style.transform = `scaleX(${k < i ? 1 : k === i ? Math.max(frac, .04) : 0})`);
-    go(i);
-  }
-  let rq = 0;
-  addEventListener("scroll", () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; track(); }); }, { passive: true });
-  addEventListener("resize", track);
-  track();
-  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { typeIt(); o.disconnect(); } }, { threshold: .4 }).observe(document.getElementById("win"));
-  const win = document.getElementById("win"), stage = win.parentElement;
-  if (fine && !reduce) {
-    stage.addEventListener("pointermove", e => {
-      const r = stage.getBoundingClientRect(), kx = (e.clientX - r.left) / r.width - .5, ky = (e.clientY - r.top) / r.height - .5;
-      win.style.setProperty("--ry", (kx * 14) + "deg"); win.style.setProperty("--rx", (-ky * 10) + "deg");
-    });
-    stage.addEventListener("pointerleave", () => { win.style.removeProperty("--ry"); win.style.removeProperty("--rx"); });
-  }
-})();
-
-/* ---------- 4. Takelis per visą puslapį ---------- */
-(function(){
-  const main = document.getElementById("main"), svg = document.getElementById("spine");
-  const NS = "http://www.w3.org/2000/svg";
-  let path, glow, head, nodes = [], len = 0, H = 0;
-  function build(){
-    if (getComputedStyle(svg.closest(".spine-box")).display === "none") return;
-    svg.innerHTML = "";
-    const top = main.getBoundingClientRect().top + scrollY;
-    H = main.offsetHeight;
-    const ys = [...main.querySelectorAll("[data-node]")].map(n => n.getBoundingClientRect().top + scrollY - top + 26);
-    const X = 14, J = 30;
-    let d = `M ${X} 0`;
-    ys.forEach(y => { d += ` L ${X} ${y - 40} L ${X + J} ${y - 10} L ${X + J} ${y + 10} L ${X} ${y + 40}`; });
-    d += ` L ${X} ${H}`;
-    svg.setAttribute("viewBox", `0 0 60 ${H}`); svg.setAttribute("height", H);
-    const base = document.createElementNS(NS, "path"); base.setAttribute("d", d); base.setAttribute("fill", "none"); base.setAttribute("stroke", "#232830"); base.setAttribute("stroke-width", "2"); svg.appendChild(base);
-    glow = document.createElementNS(NS, "path"); glow.setAttribute("d", d); glow.setAttribute("fill", "none"); glow.setAttribute("stroke", "#d4874a"); glow.setAttribute("stroke-width", "2.4"); glow.setAttribute("stroke-linejoin", "round"); glow.style.filter = "drop-shadow(0 0 5px #d4874a)"; svg.appendChild(glow);
-    path = glow; len = path.getTotalLength();
-    path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
-    nodes = ys.map(y => {
-      const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", X + J); c.setAttribute("cy", y); c.setAttribute("r", 6);
-      c.setAttribute("fill", "#0a0b0d"); c.setAttribute("stroke", "#4a515c"); c.setAttribute("stroke-width", "2"); svg.appendChild(c);
-      return { c, y };
-    });
-    head = document.createElementNS(NS, "circle"); head.setAttribute("r", 4); head.setAttribute("fill", "#fff4e0"); head.style.filter = "drop-shadow(0 0 6px #ffcf96)"; svg.appendChild(head);
-    upd();
-  }
-  function upd(){
-    if (!path) return;
-    const top = main.getBoundingClientRect().top;
-    const yDraw = clamp(innerHeight * .55 - top, 0, H);
-    // ilgis iki yDraw (paieška pagal y)
-    let lo = 0, hi = len;
-    for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; if (path.getPointAtLength(m).y < yDraw) lo = m; else hi = m; }
-    path.style.strokeDashoffset = len - lo;
-    const p = path.getPointAtLength(lo); head.setAttribute("cx", p.x); head.setAttribute("cy", p.y);
-    nodes.forEach(n => { const on = n.y <= yDraw; n.c.setAttribute("fill", on ? "#ffcf96" : "#0a0b0d"); n.c.setAttribute("stroke", on ? "#ffcf96" : "#4a515c"); });
-  }
-  let rq = 0;
-  addEventListener("scroll", () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; upd(); }); }, { passive: true });
-  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(build, 250); });
-  addEventListener("load", build);
-  if (document.fonts) document.fonts.ready.then(build);
-  build();
-})();
-
-/* ---------- 5. Magnetiniai mygtukai ---------- */
-if (fine && !reduce) document.querySelectorAll(".mag").forEach(b => {
-  b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .22}px, ${(e.clientY - r.top - r.height / 2) * .35}px)`; });
-  b.addEventListener("pointerleave", () => b.style.transform = "");
-});
-
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2da95945b87c4e6e83e57f0a0082986f"}'></script><!-- End Cloudflare Web Analytics --></body>
+<style>
+.tinv{position:fixed;right:24px;bottom:24px;z-index:60;width:360px;max-width:calc(100vw - 32px);padding:18px 18px 18px 18px;border-radius:18px;background:rgba(17,19,23,.88);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4);transform:translateY(calc(100% + 40px)) scale(.96);opacity:0;transition:transform .7s cubic-bezier(.16,1,.3,1),opacity .5s;overflow:hidden}
+.tinv.show{transform:none;opacity:1}
+.tinv::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:conic-gradient(from var(--a,0deg),transparent 0 70%,var(--cu2) 82%,transparent 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:invsp 4s linear infinite;pointer-events:none}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes invsp{to{--a:360deg}}
+.tinv .ihd{display:flex;gap:12px;align-items:center}
+.tinv .ihd img{width:42px;height:42px;border-radius:11px;flex:none}
+.tinv .ihd b{display:block;font-size:15px}
+.tinv .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ok);font-weight:600}
+.tinv .live i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:invp 1.6s infinite}
+@keyframes invp{50%{opacity:.25}}
+.tinv p{color:var(--mut);font-size:14px;margin:12px 0 14px;line-height:1.5}
+.tinv p strong{color:var(--cu2);font-weight:600}
+.tinv .acts{display:flex;gap:8px}
+.tinv .acts a,.tinv .acts button{flex:1;min-height:40px;border-radius:10px;font:600 14px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.tinv .go{background:var(--ink);color:#08090b;border:0;transition:transform .2s}.tinv .go:hover{transform:translateY(-1px)}
+.tinv .no{background:transparent;color:var(--mut);border:1px solid var(--ln)}.tinv .no:hover{color:var(--ink)}
+.tinv .x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;background:none;color:var(--dim);font-size:20px;cursor:pointer;border-radius:8px}.tinv .x:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+@media(max-width:560px){.tinv{left:12px;right:12px;bottom:12px;width:auto;max-width:none;padding:12px 44px 12px 12px;display:flex;align-items:center;gap:10px}.tinv p,.tinv .acts .no{display:none}.tinv .ihd b{font-size:14px}.tinv .live{font-size:11px;white-space:nowrap}.tinv .ihd{flex:1}.tinv .ihd img{width:36px;height:36px}.tinv .acts{flex:none}.tinv .go{padding:0 14px}.tinv .x{top:50%;transform:translateY(-50%)}}
+</style>
+<aside class="tinv" id="inv" role="dialog" aria-label="Kvietimas į testavimą" inert>
+  <button class="x" type="button" aria-label="Uždaryti">×</button>
+  <div class="ihd"><img src="/auto/logo/kodmo-auto-icon.svg" width="512" height="512" alt=""><div><b>Kodmo Auto testavimas</b><span class="live"><i></i>Priimami nauji servisai</span></div></div>
+  <p>Išbandykite programą savo servise ir pasakykite, ko trūksta. Testuotojams – <strong>nuolaida komercinei versijai</strong>.</p>
+  <div class="acts"><a class="go" href="mailto:info@kodmolab.lt?subject=Kodmo%20Auto%20testavimas">Prisijungti</a><button class="no" type="button">Vėliau</button></div>
+</aside>
+<script>
+(()=>{const v=document.getElementById('inv');let shown=false,closed=false;
+function show(){if(shown||closed)return;shown=true;v.classList.add('show');v.inert=false}
+function hide(){closed=true;v.classList.remove('show');v.inert=true}
+v.querySelector('.x').onclick=hide;v.querySelector('.no').onclick=hide;v.querySelector('.go').addEventListener('click',()=>setTimeout(hide,400));
+setTimeout(show,9000);
+addEventListener('scroll',()=>{if(scrollY>innerHeight*1.2)show()},{passive:true});
+})();
+</script>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2da95945b87c4e6e83e57f0a0082986f"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
 </html>
